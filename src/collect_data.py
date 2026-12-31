@@ -12,11 +12,11 @@ def collect_session(year, round_number, session_name):
     # Provera da li su podaci vec preuzeti
     if laps_path.exists():
         if session_name != "R" or results_path.exists():
-            print(f"Vec preuzeto: {year}, {round_number}, {session_name}")
             return
 
-    # Preuzimanje sesije
+    # Preuzimanje i ucitavanje sesije
     session = tif1.get_session(year, round_number, session_name)
+    session.load()
 
     # Cuvanje podataka o krugovima
     session.laps.to_csv(laps_path, index=False)
@@ -24,8 +24,6 @@ def collect_session(year, round_number, session_name):
     # Ako je sesija trka, cuvamo i konacne rezultate
     if session_name == "R":
         session.results.to_csv(results_path, index=False)
-
-    print(f"Preuzeto: {year}, {round_number}, {session_name}")
 
 
 def collect_race(year, round_number):
@@ -42,11 +40,12 @@ def collect_race(year, round_number):
                 print(f"Greska: {year}, {round_number}, {session_name}")
                 print(e)
 
+
 def collect_season(year, number_of_races):
     for round_number in range(1, number_of_races + 1):
-        print(f"\nPreuzimanje trke {round_number}/{number_of_races}, sezona {year}")
-
         collect_race(year, round_number)
+
+
 def collect_all_seasons():
     seasons = {
         2018: 21,
@@ -60,8 +59,8 @@ def collect_all_seasons():
     }
 
     for year, number_of_races in seasons.items():
-        print(f"\n===== SEZONA {year} =====")
-
         collect_season(year, number_of_races)
+
+
 if __name__ == "__main__":
     collect_all_seasons()
