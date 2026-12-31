@@ -1,10 +1,18 @@
-import fastf1
-from pathlib import Path
+import tif1
 
-Path("cache").mkdir(exist_ok=True)
+year = 2024
+round_number = 16
 
-fastf1.Cache.configure(cache_dir="cache")
+sessions = ["FP1", "FP2", "FP3", "Q", "R"]
 
-schedule = fastf1.get_event_schedule(2024, include_testing=False)
+for session_name in sessions:
+    session = tif1.get_session(year, round_number, session_name)
+    session.load()
 
-print(schedule[["RoundNumber", "EventName", "EventFormat"]])
+    print(session_name, "Broj krugova:", len(session.laps))
+
+    if session_name == "R":
+        print(session.results[
+            ["DriverId", "Abbreviation", "TeamName",
+             "GridPosition", "Position", "Status"]
+        ].to_string(index=False))
