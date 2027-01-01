@@ -27,7 +27,7 @@ def predict_baseline(baseline, race):       #predvidjamo za jednu konkretnu trku
 
     return race
 
-def evaluate_baseline(baseline, dataset):           #validacija
+def evaluate_baseline(baseline, dataset):           #evaluacija modela baseline na skupu dataset
 
     races = dataset[["Year", "Round"]].drop_duplicates()
 
