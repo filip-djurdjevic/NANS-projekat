@@ -5,6 +5,8 @@ from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 from prepare_model_data import *
 from evaluation import calculate_log_loss, calculate_brier_score
 from baseline import fit_baseline, evaluate_baseline
+import joblib
+from pathlib import Path
 
 def fit_logistic_regression(x_train, y_train, c=1):
 
@@ -222,7 +224,7 @@ if __name__ == "__main__":
     baseline = fit_baseline(train)
     baseline_log_loss, baseline_brier_score = evaluate_baseline(baseline, test)
 
-    
+
     test_results = pd.DataFrame({
         "Model": [
             "Baseline",
@@ -246,6 +248,29 @@ if __name__ == "__main__":
 
     print("\nREZULTATI NA TEST SKUPU")
     print(test_results.to_string(index=False))
+
+
+    # Cuvanje najboljeg modela
+
+    Path("models").mkdir(exist_ok=True)
+
+    model_data = {
+        "model": best_gb_model,
+        "fill_values": fill_values,
+        "columns": x_train.columns.tolist()
+    }
+
+    joblib.dump(model_data, "models/gradient_boosting.joblib")
+
+    # Cuvanje rezultata
+
+    Path("results").mkdir(exist_ok=True)
+
+    lr_results.to_csv("results/lr_validation.csv", index=False)
+    rf_results.to_csv("results/rf_validation.csv", index=False)
+    gb_results.to_csv("results/gb_validation.csv", index=False)
+
+    test_results.to_csv("results/test_results.csv", index=False)
 
 
     
