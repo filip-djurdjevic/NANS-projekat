@@ -4,7 +4,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 from prepare_model_data import *
 from evaluation import calculate_log_loss, calculate_brier_score
-
+from baseline import fit_baseline, evaluate_baseline
 
 def fit_logistic_regression(x_train, y_train, c=1):
 
@@ -78,12 +78,9 @@ if __name__ == "__main__":
 
     # One-Hot Encoding
     x_train = encode_categorical(train_fixed)
-    x_validation = encode_categorical(validation_fixed)
 
-    x_validation = x_validation.reindex(
-        columns=x_train.columns,
-        fill_value=0
-    )
+    x_validation = encode_categorical(validation_fixed)
+    x_validation = x_validation.reindex(columns=x_train.columns,fill_value=0)
 
     y_train = train_fixed["Winner"]
 
@@ -96,15 +93,12 @@ if __name__ == "__main__":
     # LOGISTIC REGRESSION
 
     c_values = [0.01, 0.1, 1, 10, 100]
-
     lr_results = []
 
     for c in c_values:
 
         model = fit_logistic_regression(x_train_scaled, y_train, c)
-
         prediction = predict_model(model, x_validation_scaled, validation)
-
         log_loss, brier_score = evaluate_model(prediction)
 
         lr_results.append({
@@ -130,13 +124,10 @@ if __name__ == "__main__":
     best_rf_log_loss = float("inf")
 
     for depth in max_depth_values:
-
         for leaf in min_samples_leaf_values:
 
             rf_model = fit_random_forest(x_train, y_train, depth, leaf)
-
             rf_prediction = predict_model(rf_model, x_validation, validation)
-
             rf_log_loss, rf_brier_score = evaluate_model(rf_prediction)
 
             rf_results.append({
@@ -171,13 +162,10 @@ if __name__ == "__main__":
     best_gb_log_loss = float("inf")
 
     for depth in gb_depth_values:
-
         for rate in learning_rate_values:
 
             gb_model = fit_gradient_boosting(x_train, y_train, depth, rate)
-
             gb_prediction = predict_model(gb_model, x_validation, validation)
-
             gb_log_loss, gb_brier_score = evaluate_model(gb_prediction)
 
             gb_results.append({
@@ -202,3 +190,62 @@ if __name__ == "__main__":
     print("\nREZULTATI GRADIENT BOOSTING MODELA")
     print(gb_results.to_string(index=False))
     print("\nNajbolji hiperparametri:", best_gb_params)
+
+    # Priprema test skupa
+
+    test = dataset[dataset["Year"] == 2025].copy()
+    test_fixed = fill_missing_values(test, fill_values)
+
+    x_test = encode_categorical(test_fixed)
+    x_test = x_test.reindex(columns=x_train.columns, fill_value=0)
+    x_test_scaled = standardize_data(x_test, scaler)
+
+    # LOGISTIC REGRESSION
+
+    best_lr_model = fit_logistic_regression(x_train_scaled, y_train, best_c)
+    lr_prediction = predict_model(best_lr_model, x_test_scaled, test)
+    lr_log_loss, lr_brier_score = evaluate_model(lr_prediction)
+
+    # RANDOM FOREST
+
+    rf_prediction = predict_model(best_rf_model, x_test, test)
+    rf_log_loss, rf_brier_score = evaluate_model(rf_prediction)
+
+
+    # GRADIENT BOOSTING
+
+    gb_prediction = predict_model(best_gb_model, x_test, test)
+    gb_log_loss, gb_brier_score = evaluate_model(gb_prediction)
+
+    # BASELINE
+
+    baseline = fit_baseline(train)
+    baseline_log_loss, baseline_brier_score = evaluate_baseline(baseline, test)
+
+    
+    test_results = pd.DataFrame({
+        "Model": [
+            "Baseline",
+            "Logistic Regression",
+            "Random Forest",
+            "Gradient Boosting"
+        ],
+        "LogLoss": [
+            baseline_log_loss,
+            lr_log_loss,
+            rf_log_loss,
+            gb_log_loss
+        ],
+        "BrierScore": [
+            baseline_brier_score,
+            lr_brier_score,
+            rf_brier_score,
+            gb_brier_score
+        ]
+    })
+
+    print("\nREZULTATI NA TEST SKUPU")
+    print(test_results.to_string(index=False))
+
+
+    
