@@ -15,7 +15,6 @@ def fit_logistic_regression(x_train, y_train, c=1):
 
     return model
 
-
 def fit_random_forest(x_train, y_train, max_depth=None, min_samples_leaf=2):
 
     model = RandomForestClassifier(n_estimators=100, max_depth=max_depth, min_samples_leaf=min_samples_leaf, random_state=42)
@@ -23,14 +22,12 @@ def fit_random_forest(x_train, y_train, max_depth=None, min_samples_leaf=2):
 
     return model
 
-
 def fit_gradient_boosting(x_train, y_train, max_depth=3, learning_rate=0.1):
 
     model = GradientBoostingClassifier(n_estimators=100, max_depth=max_depth, learning_rate=learning_rate, random_state=42)
     model.fit(x_train, y_train)
 
     return model
-
 
 def predict_model(model, x, dataset):
 
@@ -46,7 +43,6 @@ def predict_model(model, x, dataset):
     prediction["Probability"] = prediction["Probability"] / race_sums
 
     return prediction
-
 
 def evaluate_model(prediction):
 

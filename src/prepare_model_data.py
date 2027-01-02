@@ -29,7 +29,8 @@ team_mapping = {                #mapiramo timovi koji su menjali ime tima od 201
 
     "Alfa Romeo Racing": "Sauber",
     "Alfa Romeo": "Sauber",
-    "Kick Sauber": "Sauber"
+    "Kick Sauber": "Sauber",
+    "Audi": "Sauber"
 }
 
 features = numeric_features + categorical_features
@@ -74,22 +75,22 @@ if __name__ == "__main__":
     dataset = pd.read_csv("data/processed/dataset.csv")
 
     train = dataset[dataset["Year"] <= 2022].copy()
-    validation = dataset[(dataset["Year"] == 2023) |(dataset["Year"] == 2024)].copy()
+    validation = dataset[(dataset["Year"] == 2023) | (dataset["Year"] == 2024)].copy()
 
     fill_values = calculate_fill_values(train)
     train_fixed = fill_missing_values(train, fill_values)
     validation_fixed = fill_missing_values(validation, fill_values)
 
     x_train = encode_categorical(train_fixed)
-    x_validation = encode_categorical(validation_fixed)
 
+    x_validation = encode_categorical(validation_fixed)
     x_validation = x_validation.reindex(columns=x_train.columns,fill_value=0)
 
     y_train = train_fixed["Winner"]
     y_validation = validation_fixed["Winner"]
 
     scaler = fit_scaler(x_train)
-    
+
     x_train_scaled = standardize_data(x_train, scaler)
     x_validation_scaled = standardize_data(x_validation, scaler)
 
